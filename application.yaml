@@ -1,0 +1,22 @@
+# Argo CD에게 "이 git 경로를 내 namespace에 맞춰 줘"라고 주문하는 파일.
+# 이 파일만은 처음 한 번 손으로 apply 합니다 (그다음부터는 전부 git push)
+#   1) <내 GitHub 아이디>, <내 아이디> 두 곳을 바꾸고
+#   2) kubectl apply -f application.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: app
+  namespace: <내 아이디>                 # 내 namespace (= 실습 VM 아이디)
+spec:
+  project: <내 아이디>                   # 강사가 만들어 둔 내 프로젝트 (내 namespace에만 배포 가능)
+  source:
+    repoURL: https://github.com/<내 GitHub 아이디>/kweb-cloud-study-gitops.git
+    targetRevision: main
+    path: app
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: <내 아이디>
+  syncPolicy:
+    automated:
+      prune: true                       # git에서 지운 건 클러스터에서도 지움
+      selfHeal: true                    # 손으로 바꾼 건 git 상태로 되돌림

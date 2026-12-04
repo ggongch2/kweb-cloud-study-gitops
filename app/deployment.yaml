@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: app
+          image: ghcr.io/arcde40/kweb-week3        # 태그는 kustomization.yaml의 images:가 정함
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - configMapRef:
+                name: app-config                   # kustomize가 app-config-<해시>로 바꿔 줌
+          env:
+            - name: DB_HOST
+              value: db
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db                         # Secret은 git에 넣지 않음 (5주차에 만든 것 그대로)
+                  key: password
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 128Mi

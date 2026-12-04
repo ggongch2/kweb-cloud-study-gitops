@@ -1,0 +1,22 @@
+# 이 폴더 전체를 하나로 묶는 목록. Argo CD는 이 파일을 보고 클러스터에 올립니다.
+#   미리 보기:  kubectl kustomize app/
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - deployment.yaml
+  - service.yaml
+  - db.yaml
+  - ingress.yaml
+
+# ConfigMap을 여기서 만들면 이름 뒤에 내용의 해시가 붙습니다 (app-config-7h2k9f…)
+# → GREETING을 바꾸면 이름이 바뀌고 → Deployment가 가리키는 이름도 바뀌고 → 롤아웃이 자동으로
+configMapGenerator:
+  - name: app-config
+    literals:
+      - GREETING=Hello from GitOps!
+
+# 이미지 태그는 여기 한 곳에서
+images:
+  - name: ghcr.io/arcde40/kweb-week3
+    newTag: latest
